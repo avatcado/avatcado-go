@@ -1,5 +1,7 @@
 # Avatcado for Go
 
+<img src="https://www.avatcado.com/logo-512.png" width="64" height="64" alt="" />
+
 [![CI](https://github.com/avatcado/avatcado-go/actions/workflows/ci.yml/badge.svg)](https://github.com/avatcado/avatcado-go/actions/workflows/ci.yml)
 [![Go 1.25+](https://img.shields.io/badge/Go-1.25%2B-007d9c)](https://go.dev/)
 [![License](https://img.shields.io/badge/license-MIT-green)](LICENSE)
