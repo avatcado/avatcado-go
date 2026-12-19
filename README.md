@@ -27,7 +27,7 @@ The example demonstrates one store's review policy. Your application decides whi
 
 ## Install
 
-The first release is a candidate. Until the public tag is verified, use a checkout and `python3 scripts/verify_package.py` to test a clean local installation. Once `v0.1.0` is available, add the module from your application directory.
+This guide covers 0.1.0. Run the following command from the directory containing your application's `go.mod`. To verify a local build, run `python3 scripts/verify_package.py` from a source checkout.
 
 ```sh
 go get github.com/avatcado/avatcado-go@v0.1.0

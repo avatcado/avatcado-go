@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+## 0.1.0
+
 - Added all 14 validation, rates, queue and webhook operations with typed Go responses and structured errors.
 - Added context cancellation, configurable HTTP transport, per-attempt and total timeouts, safe retries and request tracing.
 - Added local webhook verification, per-client offline fixtures and runnable checkout and receiver examples.
