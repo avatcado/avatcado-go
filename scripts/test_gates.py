@@ -30,6 +30,7 @@ class Gates(unittest.TestCase):
 
     def test_review_regressions_are_required(self):
         for name in ("TestErrorCopiesDoNotExposeRequestData", "TestInterruptedResponsesRespectKnownStatus",
+                     "TestRedirectLocationCannotTriggerRetry",
                      "TestCancellationDuringResponseCleanup", "TestInvalidProvenanceAndAmbiguousSuccess",
                      "TestBatchMustAccountForAllSubmittedRows", "TestWebhookResponsesValidateReceiverEvidence",
                      "TestConflictingRetryDelaysDoNotRepeatWrites", "TestRegistryMetadataRemainsEndpointSpecific",

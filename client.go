@@ -78,6 +78,22 @@ var (
 	requestIDPattern = regexp.MustCompile(`^[A-Za-z0-9._:-]{1,128}$`)
 )
 
+// net/http parses Location before calling CheckRedirect. A malformed value
+// would hide the response status and turn a redirect into a retryable network
+// error. Keep the original headers intact for the caller's transport.
+type noRedirect struct{ http.RoundTripper }
+
+func (t noRedirect) RoundTrip(req *http.Request) (*http.Response, error) {
+	res, err := t.RoundTripper.RoundTrip(req)
+	if err != nil || res == nil || res.StatusCode < 300 || res.StatusCode >= 400 || res.Header.Get("Location") == "" {
+		return res, err
+	}
+	reply := *res
+	reply.Header = res.Header.Clone()
+	reply.Header.Del("Location")
+	return &reply, nil
+}
+
 // NewClient validates the key and options without making an HTTP request.
 func NewClient(apiKey string, options ...Option) (*Client, error) {
 	cfg := &config{key: apiKey, baseURL: origin, http: http.DefaultClient, timeout: 10 * time.Second, totalTimeout: 30 * time.Second, maxRetryDelay: 5 * time.Second}
@@ -105,6 +121,10 @@ func NewClient(apiKey string, options ...Option) (*Client, error) {
 	}
 	clone := *cfg.http
 	clone.Jar = nil
+	if clone.Transport == nil {
+		clone.Transport = http.DefaultTransport
+	}
+	clone.Transport = noRedirect{clone.Transport}
 	clone.CheckRedirect = func(*http.Request, []*http.Request) error { return http.ErrUseLastResponse }
 	cfg.http = &clone
 	return &Client{VAT: &VATService{cfg: cfg}, EORI: &EORIService{cfg: cfg}, Rates: &RatesService{cfg: cfg}, Webhooks: &WebhooksService{cfg: cfg}}, nil

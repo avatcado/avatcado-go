@@ -29,6 +29,7 @@ PACKAGES = {
         "TestAmbiguousWebhookHeaders", "TestSignedMalformedWebhooks", "ExampleVATService_Validate",
         "ExampleVATService_ValidateBatch", "ExampleVerifyWebhook",
         "TestErrorCopiesDoNotExposeRequestData", "TestInterruptedResponsesRespectKnownStatus",
+        "TestRedirectLocationCannotTriggerRetry",
         "TestCancellationDuringResponseCleanup", "TestInvalidProvenanceAndAmbiguousSuccess",
         "TestBatchMustAccountForAllSubmittedRows", "TestWebhookResponsesValidateReceiverEvidence",
         "TestConflictingRetryDelaysDoNotRepeatWrites", "TestRegistryMetadataRemainsEndpointSpecific",
