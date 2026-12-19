@@ -1,0 +1,24 @@
+name: Bug report
+description: Report a reproducible SDK issue using synthetic data.
+title: "[Bug] "
+body:
+  - type: textarea
+    id: version
+    attributes:
+      label: Environment
+      description: Include the module version, Go version, OS and architecture.
+    validations:
+      required: true
+  - type: textarea
+    id: reproduce
+    attributes:
+      label: Reproduction
+      description: Use an offline fixture. Omit keys, signatures, customer identifiers and webhook payloads.
+    validations:
+      required: true
+  - type: textarea
+    id: outcome
+    attributes:
+      label: Expected and observed behavior
+    validations:
+      required: true
