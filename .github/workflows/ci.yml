@@ -1,0 +1,52 @@
+name: CI
+on:
+  pull_request:
+    branches: [main]
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    name: Go ${{ matrix.go }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    strategy:
+      fail-fast: false
+      matrix:
+        go: ["1.25.x", "1.26.x", "1.27.x"]
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          persist-credentials: false
+      - uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5 # v7.1.0
+        with:
+          go-version: ${{ matrix.go }}
+          cache: false
+      - name: Check negative cases and documented examples
+        run: python3 scripts/test_gates.py
+      - name: Run vet, race tests and clean module installs
+        run: python3 scripts/verify_package.py --out "$RUNNER_TEMP/dist"
+      - name: Identify the verified distribution
+        if: matrix.go == '1.27.x'
+        id: package
+        shell: bash
+        run: |
+          set -euo pipefail
+          files=("$RUNNER_TEMP"/dist/*.zip)
+          [[ ${#files[@]} == 1 && -f "${files[0]}" && ! -L "${files[0]}" ]]
+          file="${files[0]}"
+          name=$(basename "$file")
+          [[ "$name" =~ ^avatcado-go-[0-9]+\.[0-9]+\.[0-9]+\.zip$ ]]
+          echo "file=$name" >> "$GITHUB_OUTPUT"
+          echo "digest=$(sha256sum "$file" | cut -d' ' -f1)" >> "$GITHUB_OUTPUT"
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
+        if: matrix.go == '1.27.x'
+        with:
+          name: candidate-${{ github.sha }}-${{ steps.package.outputs.digest }}-${{ steps.package.outputs.file }}
+          path: ${{ runner.temp }}/dist/*.zip
+          if-no-files-found: error
+          retention-days: 7

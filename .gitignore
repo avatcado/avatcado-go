@@ -1,0 +1,10 @@
+.build/
+.env
+.env.*
+*.pem
+*.key
+*.log
+*.test
+coverage.*
+__pycache__/
+.DS_Store
