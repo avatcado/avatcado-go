@@ -9,6 +9,7 @@ import (
 	"net/http"
 	"strings"
 	"testing"
+	"time"
 
 	avatcado "github.com/avatcado/avatcado-go"
 )
@@ -30,6 +31,9 @@ func TestErrorCopiesDoNotExposeRequestData(t *testing.T) {
 }
 
 func TestInterruptedResponsesRespectKnownStatus(t *testing.T) {
+	t.Run("MalformedRedirectHost", func(t *testing.T) {
+		checkMalformedRedirect(t, "https://[::")
+	})
 	for _, status := range []int{200, 307, 400, 401, 403, 404, 422, 429, 500, 502, 503, 504} {
 		t.Run(fmt.Sprint(status), func(t *testing.T) {
 			var calls int
@@ -255,5 +259,38 @@ func TestFutureFieldsOnRatesRemainOptional(t *testing.T) {
 	})
 	if _, err := client.Rates.List(t.Context()); err != nil {
 		t.Error("unrelated metadata must remain extensible")
+	}
+}
+
+func TestRedirectLocationCannotTriggerRetry(t *testing.T) {
+	checkMalformedRedirect(t, "/moved/%zz")
+}
+
+func checkMalformedRedirect(t *testing.T, location string) {
+	t.Helper()
+	for _, status := range []int{301, 302, 303, 307, 308} {
+		t.Run(fmt.Sprint(status), func(t *testing.T) {
+			first := response(status, "redirect")
+			first.Header.Set("Location", location)
+			first.Header.Set("Retry-After", "60")
+			first.Header.Set("X-Request-ID", "first")
+			var calls int
+			client := newClient(t, func(*http.Request) (*http.Response, error) {
+				calls++
+				if calls > 1 {
+					return response(200, positive), nil
+				}
+				return first, nil
+			}, avatcado.WithRetries(1))
+			result, err := client.VAT.Validate(t.Context(), "DE111111111", nil)
+			var failure *avatcado.APIError
+			if calls != 1 || result != nil || !errors.As(err, &failure) || failure.StatusCode != status || failure.Retryable ||
+				failure.RequestID != "first" || failure.RateLimit.RetryAfter == nil || *failure.RateLimit.RetryAfter != time.Minute {
+				t.Fatalf("redirect was lost after %d attempts", calls)
+			}
+			if first.Header.Get("Location") != location || !first.Body.(*watchedBody).closed.Load() {
+				t.Error("transport response mutated or left open")
+			}
+		})
 	}
 }

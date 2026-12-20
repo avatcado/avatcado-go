@@ -14,7 +14,7 @@ from zipfile import ZipFile, ZipInfo
 
 ROOT = Path(__file__).resolve().parents[1]
 MODULE = "github.com/avatcado/avatcado-go"
-VERSION = "0.1.0"
+VERSION = "0.1.1"
 PREFIX = f"{MODULE}@v{VERSION}/"
 MOD = f"module {MODULE}\n\ngo 1.25.0\n"
 PACKAGES = {
