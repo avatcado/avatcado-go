@@ -2,6 +2,10 @@
 
 ## Unreleased
 
+## 0.1.1
+
+- Preserved redirect status and retry headers when a server returns a malformed Location, preventing an unintended second GET.
+
 ## 0.1.0
 
 - Added all 14 validation, rates, queue and webhook operations with typed Go responses and structured errors.

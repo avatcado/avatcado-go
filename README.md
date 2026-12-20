@@ -27,10 +27,10 @@ The example demonstrates one store's review policy. Your application decides whi
 
 ## Install
 
-This guide covers 0.1.0. Run the following command from the directory containing your application's `go.mod`. To verify a local build, run `python3 scripts/verify_package.py` from a source checkout.
+This guide covers 0.1.1. Run the following command from the directory containing your application's `go.mod`. To verify a local build, run `python3 scripts/verify_package.py` from a source checkout.
 
 ```sh
-go get github.com/avatcado/avatcado-go@v0.1.0
+go get github.com/avatcado/avatcado-go@v0.1.1
 ```
 
 ## Make your first test request
